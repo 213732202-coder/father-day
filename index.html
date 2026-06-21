@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1a2a1a">
+  <title>爸爸，父亲节快乐 🌿</title>
+  <style>
+    /* ===== CSS Variables ===== */
+    :root {
+      --green-deep: #1a3a1e;
+      --green-mid: #2d5a2f;
+      --green-light: #4a8a4c;
+      --green-pale: #7ab87c;
+      --gold: #c9a84c;
+      --gold-light: #e8c96e;
+      --cream: #f5f0e8;
+      --cream-dark: #e8e0d0;
+      --text-dark: #1a2a1a;
+      --text-mid: #3a5a3a;
+      --white: #ffffff;
+      --shadow: rgba(26, 58, 30, 0.3);
+    }
+
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Georgia', 'STSong', '宋体', serif;
+      background: var(--green-deep);
+      color: var(--cream);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ===== SCREEN SYSTEM ===== */
+    .screen {
+      min-height: 100vh;
+      width: 100%;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+    .screen.active {
+      display: flex;
+      opacity: 1;
+    }
+    .screen.fade-in {
+      animation: fadeIn 1s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== PARTICLES / LEAVES ===== */
+    #particles-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== SCREEN 1: ENVELOPE ===== */
+    #screen-envelope {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 40%, #2d5a2f 0%, #1a3a1e 50%, #0d1f0f 100%);
+      position: relative;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    .envelope-container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(24px, 5vw, 40px);
+      padding: 20px;
+    }
+
+    .date-hint {
+      font-size: clamp(12px, 3vw, 15px);
+      color: var(--green-pale);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    .envelope-title {
+      font-size: clamp(28px, 7vw, 52px);
+      color: var(--gold-light);
+      text-align: center;
+      line-height: 1.3;
+      text-shadow: 0 2px 20px rgba(201, 168, 76, 0.4);
+      font-weight: normal;
+    }
+
+    .envelope-title span {
+      display: block;
+      font-size: clamp(18px, 4.5vw, 32px);
+      color: var(--cream);
+      margin-top: 8px;
+    }
+
+    /* Envelope SVG */
+    .envelope-wrap {
+      position: relative;
+      width: clamp(220px, 60vw, 320px);
+      cursor: pointer;
+      filter: drop-shadow(0 8px 32px rgba(201, 168, 76, 0.3));
+    }
+
+    .envelope-svg {
+      width: 100%;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrap:hover .envelope-svg,
+    .envelope-wrap:active .envelope-svg {
+      transform: scale(1.03);
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .envelope-flap.open {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-letter {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 75%;
+      background: var(--cream);
+      border-radius: 4px;
+      padding: 16px 12px;
+      text-align: center;
+      color: var(--text-dark);
+      font-size: clamp(9px, 2.5vw, 12px);
+      line-height: 1.6;
+      opacity: 0;
+      transition: all 0.6s ease 0.4s;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+    }
+
+    .envelope-letter.visible {
+      opacity: 1;
+      bottom: 60%;
+    }
+
+    .tap-hint {
+      font-size: clamp(13px, 3.5vw, 16px);
+      color: var(--green-pale);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: pulse-hint 2s ease-in-out infinite;
+    }
+
+    .tap-icon {
+      font-size: 1.5em;
+      animation: bounce-hand 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-hint {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes bounce-hand {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Decorative circles */
+    .deco-circle {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(74, 138, 76, 0.2);
+      pointer-events: none;
+    }
+    .deco-circle:nth-child(1) { width: 300px; height: 300px; top: 10%; left: -10%; animation: rotate-slow 20s linear infinite; }
+    .deco-circle:nth-child(2) { width: 200px; height: 200px; bottom: 15%; right: -5%; animation: rotate-slow 15s linear infinite reverse; }
+    .deco-circle:nth-child(3) { width: 150px; height: 150px; top: 60%; left: 5%; animation: rotate-slow 25s linear infinite; }
+
+    @keyframes rotate-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== SCREEN 2: OPENING TRANSITION ===== */
+    #screen-opening {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--cream);
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .fireworks-text {
+      font-size: clamp(32px, 9vw, 64px);
+      color: var(--green-deep);
+      text-align: center;
+      line-height: 1.2;
+      font-weight: normal;
+    }
+
+    .fireworks-sub {
+      font-size: clamp(16px, 4vw, 24px);
+      color: var(--green-mid);
+      margin-top: 12px;
+    }
+
+    /* ===== SCREEN 3: MAIN CONTENT ===== */
+    #screen-main {
+      flex-direction: column;
+      background: var(--cream);
+      color: var(--text-dark);
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(160deg, var(--green-deep) 0%, var(--green-mid) 60%, var(--green-light) 100%);
+      padding: clamp(48px, 12vw, 96px) clamp(20px, 6vw, 48px) clamp(40px, 10vw, 80px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0; right: 0;
+      height: 60px;
+      background: var(--cream);
+      clip-path: ellipse(55% 100% at 50% 100%);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(201, 168, 76, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: clamp(11px, 2.8vw, 14px);
+      letter-spacing: 3px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    .hero-name {
+      font-size: clamp(42px, 11vw, 80px);
+      color: var(--white);
+      font-weight: normal;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .hero-name em {
+      color: var(--gold-light);
+      font-style: normal;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(14px, 3.5vw, 20px);
+      color: rgba(245, 240, 232, 0.8);
+      margin-bottom: 32px;
+      letter-spacing: 2px;
+    }
+
+    .hero-wish {
+      font-size: clamp(22px, 5.5vw, 40px);
+      color: var(--gold-light);
+      text-shadow: 0 2px 12px rgba(201, 168, 76, 0.5);
+      font-weight: normal;
+    }
+
+    .hero-icon {
+      font-size: clamp(48px, 12vw, 80px);
+      display: block;
+      margin-bottom: 20px;
+      animation: float-icon 3s ease-in-out infinite;
+    }
+
+    @keyframes float-icon {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      background: var(--green-deep);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 16px var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: clamp(12px, 3vw, 16px) 8px;
+      background: none;
+      border: none;
+      color: rgba(245, 240, 232, 0.6);
+      font-size: clamp(11px, 2.8vw, 14px);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      font-family: inherit;
+      letter-spacing: 0.5px;
+    }
+
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      width: 0; height: 2px;
+      background: var(--gold);
+      transform: translateX(-50%);
+      transition: width 0.3s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--gold-light);
+    }
+
+    .tab-btn.active::after {
+      width: 60%;
+    }
+
+    .tab-btn span {
+      display: block;
+      font-size: 1.4em;
+      margin-bottom: 2px;
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+      padding: clamp(24px, 6vw, 48px) clamp(20px, 5vw, 40px);
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+
+    /* Section heading */
+    .section-heading {
+      font-size: clamp(22px, 5.5vw, 32px);
+      color: var(--green-deep);
+      font-weight: normal;
+      margin-bottom: 8px;
+      position: relative;
+      padding-bottom: 16px;
+    }
+
+    .section-heading::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 40px; height: 2px;
+      background: var(--gold);
+    }
+
+    .section-sub {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: var(--text-mid);
+      margin-bottom: 28px;
+      line-height: 1.7;
+    }
+
+    /* ===== TAB 1: LETTER ===== */
+    .letter-card {
+      background: linear-gradient(135deg, #fdf8f0 0%, #f5f0e8 100%);
+      border: 1px solid var(--cream-dark);
+      border-radius: 12px;
+      padding: clamp(24px, 6vw, 40px);
+      position: relative;
+      box-shadow: 0 4px 24px rgba(26, 58, 30, 0.08);
+    }
+
+    .letter-card::before {
+      content: '"';
+      position: absolute;
+      top: -10px; left: 20px;
+      font-size: 80px;
+      color: var(--gold);
+      opacity: 0.3;
+      font-family: Georgia, serif;
+      line-height: 1;
+    }
+
+    .letter-text {
+      font-size: clamp(15px, 3.8vw, 18px);
+      line-height: 2;
+      color: var(--text-dark);
+      margin-bottom: 20px;
+    }
+
+    .letter-text strong {
+      color: var(--green-deep);
+    }
+
+    .letter-sign {
+      text-align: right;
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: var(--text-mid);
+      font-style: italic;
+      padding-top: 16px;
+      border-top: 1px solid var(--cream-dark);
+    }
+
+    .letter-sign strong {
+      display: block;
+      font-size: 1.1em;
+      color: var(--green-mid);
+      font-style: normal;
+      margin-top: 4px;
+    }
+
+    /* Info card (birthday) */
+    .info-cards {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .info-card {
+      background: var(--green-deep);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: var(--cream);
+    }
+
+    .info-icon {
+      font-size: clamp(24px, 6vw, 32px);
+      flex-shrink: 0;
+    }
+
+    .info-label {
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: var(--green-pale);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: clamp(14px, 3.5vw, 17px);
+      color: var(--gold-light);
+    }
+
+    /* ===== TAB 2: HEALTH ===== */
+    .health-banner {
+      background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+      border-radius: 16px;
+      padding: clamp(20px, 5vw, 32px);
+      color: var(--cream);
+      text-align: center;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .health-banner::before {
+      content: '🐍';
+      position: absolute;
+      font-size: 120px;
+      opacity: 0.06;
+      right: -20px;
+      bottom: -20px;
+    }
+
+    .health-banner h3 {
+      font-size: clamp(18px, 4.5vw, 24px);
+      color: var(--gold-light);
+      font-weight: normal;
+      margin-bottom: 8px;
+    }
+
+    .health-banner p {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: rgba(245, 240, 232, 0.8);
+      line-height: 1.7;
+    }
+
+    .health-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .health-item {
+      background: white;
+      border-radius: 12px;
+      padding: clamp(16px, 4vw, 20px);
+      border-left: 4px solid var(--green-light);
+      box-shadow: 0 2px 12px rgba(26, 58, 30, 0.06);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .health-item:hover, .health-item:active {
+      transform: translateX(4px);
+      border-left-color: var(--gold);
+      box-shadow: 0 4px 20px rgba(26, 58, 30, 0.12);
+    }
+
+    .health-item-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .health-emoji {
+      font-size: clamp(22px, 5.5vw, 28px);
+    }
+
+    .health-title {
+      font-size: clamp(15px, 3.8vw, 18px);
+      color: var(--green-deep);
+      font-weight: bold;
+    }
+
+    .health-desc {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: var(--text-mid);
+      line-height: 1.7;
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--cream-dark);
+    }
+
+    .health-desc.open {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .health-tag {
+      display: inline-block;
+      background: rgba(74, 138, 76, 0.1);
+      color: var(--green-mid);
+      font-size: clamp(10px, 2.5vw, 12px);
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin: 4px 4px 0 0;
+    }
+
+    /* ===== TAB 3: PHOTOS / MEMORIES ===== */
+    .memory-timeline {
+      position: relative;
+      padding-left: 32px;
+    }
+
+    .memory-timeline::before {
+      content: '';
+      position: absolute;
+      left: 12px; top: 8px; bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--gold), var(--green-light), var(--gold));
+    }
+
+    .memory-item {
+      position: relative;
+      margin-bottom: 28px;
+      animation: slideInLeft 0.6s ease both;
+    }
+
+    .memory-item:nth-child(1) { animation-delay: 0.1s; }
+    .memory-item:nth-child(2) { animation-delay: 0.2s; }
+    .memory-item:nth-child(3) { animation-delay: 0.3s; }
+    .memory-item:nth-child(4) { animation-delay: 0.4s; }
+    .memory-item:nth-child(5) { animation-delay: 0.5s; }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .memory-dot {
+      position: absolute;
+      left: -26px; top: 8px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid var(--cream);
+      box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.3);
+    }
+
+    .memory-card {
+      background: white;
+      border-radius: 12px;
+      padding: clamp(16px, 4vw, 20px);
+      box-shadow: 0 2px 12px rgba(26, 58, 30, 0.08);
+    }
+
+    .memory-year {
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: var(--gold);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .memory-title {
+      font-size: clamp(15px, 3.8vw, 18px);
+      color: var(--green-deep);
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .memory-text {
+      font-size: clamp(13px, 3.2vw, 15px);
+      color: var(--text-mid);
+      line-height: 1.8;
+    }
+
+    /* ===== TAB 4: WISHES ===== */
+    .wish-intro {
+      text-align: center;
+      padding: 0 0 24px;
+    }
+
+    .wish-big {
+      font-size: clamp(48px, 12vw, 72px);
+      display: block;
+      margin-bottom: 12px;
+      animation: float-icon 3s ease-in-out infinite;
+    }
+
+    .wishes-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .wish-item {
+      background: linear-gradient(135deg, white 0%, #f9f6ef 100%);
+      border-radius: 12px;
+      padding: clamp(16px, 4vw, 22px);
+      border: 1px solid var(--cream-dark);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: 0 2px 10px rgba(26, 58, 30, 0.06);
+      transition: transform 0.2s ease;
+      cursor: default;
+    }
+
+    .wish-item:hover {
+      transform: translateY(-2px);
+    }
+
+    .wish-number {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--green-deep);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(12px, 3vw, 14px);
+      flex-shrink: 0;
+      font-weight: bold;
+    }
+
+    .wish-text {
+      font-size: clamp(14px, 3.5vw, 16px);
+      color: var(--text-dark);
+      line-height: 1.8;
+    }
+
+    .wish-text strong {
+      color: var(--green-mid);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.05em;
+    }
+
+    /* Confetti button */
+    .confetti-btn {
+      display: block;
+      width: 100%;
+      margin-top: 28px;
+      padding: clamp(14px, 4vw, 18px) 24px;
+      background: linear-gradient(135deg, var(--green-mid), var(--green-deep));
+      color: var(--gold-light);
+      border: 2px solid var(--gold);
+      border-radius: 50px;
+      font-size: clamp(15px, 3.8vw, 18px);
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(26, 58, 30, 0.3);
+    }
+
+    .confetti-btn:hover, .confetti-btn:active {
+      background: linear-gradient(135deg, var(--green-light), var(--green-mid));
+      transform: scale(1.02);
+      box-shadow: 0 6px 28px rgba(26, 58, 30, 0.4);
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      padding: 32px 20px 48px;
+      background: var(--green-deep);
+      color: rgba(245, 240, 232, 0.5);
+      font-size: clamp(11px, 2.8vw, 13px);
+      letter-spacing: 1px;
+    }
+
+    .footer-heart {
+      color: var(--gold-light);
+      animation: heartbeat 1.5s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    /* ===== CONFETTI CANVAS ===== */
+    #confetti-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ===== SURPRISE OVERLAY ===== */
+    #surprise-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle, rgba(201, 168, 76, 0.15) 0%, rgba(26, 58, 30, 0.95) 100%);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    #surprise-overlay.show {
+      display: flex;
+      animation: overlayIn 0.5s ease;
+    }
+
+    @keyframes overlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .surprise-content {
+      text-align: center;
+      padding: 20px;
+      animation: surpriseIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes surpriseIn {
+      from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .surprise-emoji {
+      font-size: clamp(60px, 15vw, 100px);
+      display: block;
+      margin-bottom: 16px;
+      animation: spin-emoji 0.6s ease 0.3s both;
+    }
+
+    @keyframes spin-emoji {
+      from { transform: rotate(-180deg) scale(0); }
+      to { transform: rotate(0deg) scale(1); }
+    }
+
+    .surprise-title {
+      font-size: clamp(28px, 7vw, 48px);
+      color: var(--gold-light);
+      margin-bottom: 12px;
+    }
+
+    .surprise-text {
+      font-size: clamp(15px, 3.8vw, 20px);
+      color: var(--cream);
+      line-height: 1.8;
+      max-width: 340px;
+      margin: 0 auto 20px;
+    }
+
+    .surprise-close {
+      font-size: clamp(12px, 3vw, 14px);
+      color: var(--green-pale);
+      letter-spacing: 2px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--cream-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--green-light); border-radius: 2px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 360px) {
+      .tab-btn { padding: 10px 4px; font-size: 10px; }
+      .tab-btn span { font-size: 1.2em; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Particle Canvas (background) -->
+<canvas id="particles-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- Surprise Overlay -->
+<div id="surprise-overlay">
+  <div class="surprise-content">
+    <span class="surprise-emoji">🌿</span>
+    <div class="surprise-title">爸爸，辛苦了！</div>
+    <div class="surprise-text">
+      您用49年的风雨，<br>
+      撑起了我们整个世界。<br>
+      今天，我只想对您说：<br>
+      <strong style="color: var(--gold-light); font-size: 1.1em;">谢谢您，我爱您！</strong>
+    </div>
+    <div class="surprise-close">轻触任意处继续 ✦</div>
+  </div>
+</div>
+
+<!-- SCREEN 1: Envelope -->
+<div class="screen active fade-in" id="screen-envelope">
+  <div class="deco-circle"></div>
+  <div class="deco-circle"></div>
+  <div class="deco-circle"></div>
+
+  <div class="envelope-container" onclick="openEnvelope()">
+    <div class="date-hint">2026 · 父亲节 · Father's Day</div>
+
+    <div class="envelope-title">
+      献给
+      <span>我最敬爱的爸爸</span>
+    </div>
+
+    <!-- Envelope SVG -->
+    <div class="envelope-wrap">
+      <svg class="envelope-svg" viewBox="0 0 320 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Envelope body -->
+        <rect x="10" y="60" width="300" height="130" rx="8" fill="#2d5a2f" stroke="#4a8a4c" stroke-width="1.5"/>
+        <!-- Envelope bottom triangles -->
+        <path d="M10 190 L160 120 L310 190" fill="#1a3a1e" stroke="#4a8a4c" stroke-width="1"/>
+        <!-- Envelope sides -->
+        <path d="M10 60 L160 140 L310 60" fill="#3a7a3c" stroke="#4a8a4c" stroke-width="1"/>
+        <!-- Letter peeking -->
+        <rect x="80" y="30" width="160" height="110" rx="4" fill="#f5f0e8" opacity="0.9" id="letter-peek"/>
+        <!-- Letter lines -->
+        <line x1="100" y1="55" x2="220" y2="55" stroke="#c9a84c" stroke-width="1.5" opacity="0.6" id="ll1"/>
+        <line x1="100" y1="70" x2="220" y2="70" stroke="#2d5a2f" stroke-width="1" opacity="0.4" id="ll2"/>
+        <line x1="100" y1="82" x2="200" y2="82" stroke="#2d5a2f" stroke-width="1" opacity="0.4" id="ll3"/>
+        <line x1="100" y1="94" x2="210" y2="94" stroke="#2d5a2f" stroke-width="1" opacity="0.4" id="ll4"/>
+        <!-- Envelope flap -->
+        <g class="envelope-flap" id="env-flap">
+          <path d="M10 60 L160 148 L310 60 Z" fill="#4a8a4c" stroke="#4a8a4c" stroke-width="1"/>
+          <!-- Seal -->
+          <circle cx="160" cy="110" r="18" fill="#c9a84c" stroke="#e8c96e" stroke-width="2"/>
+          <text x="160" y="116" text-anchor="middle" fill="#1a3a1e" font-size="14" font-weight="bold">爱</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="tap-hint">
+      <span class="tap-icon">👆</span>
+      轻触信封，开启惊喜
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: Main Content -->
+<div class="screen" id="screen-main">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">✦ 父亲节快乐 ✦</div>
+    <span class="hero-icon">🌿</span>
+    <h1 class="hero-name">卢<em>瑞兴</em></h1>
+    <p class="hero-subtitle">1977 年 · 生肖蛇 · 49 岁</p>
+    <p class="hero-wish">父亲节快乐</p>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('letter', this)">
+      <span>💌</span>信
+    </button>
+    <button class="tab-btn" onclick="switchTab('health', this)">
+      <span>🌿</span>养生
+    </button>
+    <button class="tab-btn" onclick="switchTab('memory', this)">
+      <span>📖</span>时光
+    </button>
+    <button class="tab-btn" onclick="switchTab('wish', this)">
+      <span>🌟</span>祝福
+    </button>
+  </nav>
+
+  <!-- Tab: Letter -->
+  <div class="tab-content active" id="tab-letter">
+    <h2 class="section-heading">给爸爸的信</h2>
+    <p class="section-sub">今天是 2026 年父亲节，谢谢您，用这么多年的爱撑起了我们的家</p>
+
+    <div class="letter-card">
+      <p class="letter-text">
+        亲爱的<strong>爸爸</strong>，<br><br>
+        今天是父亲节。<br><br>
+        记忆里，您总是那个最早起床、最晚入睡的人。
+        从我还不懂事的年纪，您就已经为这个家默默付出着。
+        那些年您走过的风风雨雨，我们都看在眼里、记在心里。<br><br>
+        您是个<strong>养生的人</strong>——不沾垃圾食品，注重饮食，
+        这让我感到安心。我希望您能一直这样爱护自己的身体，
+        因为您健健康康，才是我们最大的幸福。<br><br>
+        今年您 <strong>49 岁</strong>，正是人生最从容的年纪。
+        愿您每一天都吃得好、睡得香、心情愉快，
+        被我们深深爱着。<br><br>
+        爸，<strong>辛苦了</strong>。
+      </p>
+      <div class="letter-sign">
+        永远爱您的孩子敬上
+        <strong>2026 年 6 月 21 日 · 父亲节</strong>
+      </div>
+    </div>
+
+    <div class="info-cards">
+      <div class="info-card">
+        <span class="info-icon">🎂</span>
+        <div>
+          <div class="info-label">生日</div>
+          <div class="info-value">1977 年 4 月 2 日</div>
+        </div>
+      </div>
+      <div class="info-card">
+        <span class="info-icon">🐍</span>
+        <div>
+          <div class="info-label">生肖 · 今年</div>
+          <div class="info-value">属蛇 · 49 岁</div>
+        </div>
+      </div>
+      <div class="info-card">
+        <span class="info-icon">📱</span>
+        <div>
+          <div class="info-label">联系</div>
+          <div class="info-value">139 5006 4395</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Health -->
+  <div class="tab-content" id="tab-health">
+    <h2 class="section-heading">专属养生指南</h2>
+    <p class="section-sub">为 49 岁养生达人量身定制，点击每条了解详情</p>
+
+    <div class="health-banner">
+      <h3>🐍 属蛇·49 岁重点关注</h3>
+      <p>1977 年属蛇，今年 49 岁，中医认为"七七四十九"是气血转折年。<br>
+      建议重点养：<strong style="color: var(--gold-light)">肝、肾、心脏</strong></p>
+    </div>
+
+    <div class="health-grid">
+      <div class="health-item" onclick="toggleHealth(this)">
+        <div class="health-item-header">
+          <span class="health-emoji">🥗</span>
+          <div class="health-title">饮食清淡，以素为主</div>
+        </div>
+        <div class="health-desc">
+          <p>不吃垃圾食品是最棒的养生习惯！建议日常多选：</p>
+          <span class="health-tag">🥦 西兰花</span>
+          <span class="health-tag">🥬 深色蔬菜</span>
+          <span class="health-tag">🐟 清蒸鱼</span>
+          <span class="health-tag">🥜 核桃</span>
+          <span class="health-tag">🍎 苹果</span>
+          <span class="health-tag">🫘 豆类</span>
+          <br><br>
+          <p>少盐少油少糖，优质蛋白质每天不缺。燕麦、糙米替代精白米，血糖更稳。</p>
+        </div>
+      </div>
+
+      <div class="health-item" onclick="toggleHealth(this)">
+        <div class="health-item-header">
+          <span class="health-emoji">🏃</span>
+          <div class="health-title">适量运动，贵在坚持</div>
+        </div>
+        <div class="health-desc">
+          <p>49 岁推荐温和有氧运动：</p>
+          <span class="health-tag">🚶 快走 30 分钟/天</span>
+          <span class="health-tag">🧘 太极拳</span>
+          <span class="health-tag">🏊 游泳</span>
+          <span class="health-tag">🚴 骑行</span>
+          <br><br>
+          <p>避免剧烈关节冲击运动，护好膝盖和腰椎。运动后充分拉伸，避免受凉。</p>
+        </div>
+      </div>
+
+      <div class="health-item" onclick="toggleHealth(this)">
+        <div class="health-item-header">
+          <span class="health-emoji">🌙</span>
+          <div class="health-title">规律作息，充足睡眠</div>
+        </div>
+        <div class="health-desc">
+          <p>23 点前入睡，保证 7~8 小时睡眠。</p>
+          <span class="health-tag">⏰ 定时起床</span>
+          <span class="health-tag">📵 睡前少看手机</span>
+          <span class="health-tag">🍵 午后少咖啡</span>
+          <br><br>
+          <p>中医建议 23:00—1:00 是胆经排毒时间，1:00—3:00 是肝经排毒时间，要保证此时已入眠。</p>
+        </div>
+      </div>
+
+      <div class="health-item" onclick="toggleHealth(this)">
+        <div class="health-item-header">
+          <span class="health-emoji">💧</span>
+          <div class="health-title">多喝温水，护肝养肾</div>
+        </div>
+        <div class="health-desc">
+          <p>每天保证 1500~2000 ml 温白开水。</p>
+          <span class="health-tag">☕ 枸杞茶</span>
+          <span class="health-tag">🍃 绿茶（上午）</span>
+          <span class="health-tag">🌸 菊花茶</span>
+          <span class="health-tag">🍋 柠檬水</span>
+          <br><br>
+          <p>少喝浓茶、浓咖啡。枸杞+红枣+桂圆泡水，补肾养血。白天多喝，晚上少喝以免影响睡眠。</p>
+        </div>
+      </div>
+
+      <div class="health-item" onclick="toggleHealth(this)">
+        <div class="health-item-header">
+          <span class="health-emoji">😌</span>
+          <div class="health-title">心情舒畅，少忧少急</div>
+        </div>
+        <div class="health-desc">
+          <p>属蛇人易"憋着火"，过了 49 岁情绪管理最重要。</p>
+          <span class="health-tag">🌿 多亲近自然</span>
+          <span class="health-tag">📖 读书听音乐</span>
+          <span class="health-tag">👴 多与家人聊天</span>
+          <br><br>
+          <p>七情伤身，怒伤肝、忧伤肺、恐伤肾。遇到烦心事，深呼吸，放慢节奏，凡事看开。</p>
+        </div>
+      </div>
+
+      <div class="health-item" onclick="toggleHealth(this)">
+        <div class="health-item-header">
+          <span class="health-emoji">🏥</span>
+          <div class="health-title">定期体检，防患未然</div>
+        </div>
+        <div class="health-desc">
+          <p>49 岁每年体检项目建议：</p>
+          <span class="health-tag">❤️ 心电图</span>
+          <span class="health-tag">🩺 血压血糖</span>
+          <span class="health-tag">🫁 胸部CT</span>
+          <span class="health-tag">🔬 肿瘤标记物</span>
+          <span class="health-tag">🧪 肝肾功能</span>
+          <br><br>
+          <p>男性 45 岁后建议做肠镜。血脂、尿酸每年检查。身体是革命的本钱，定期检查早发现早处理。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Memory Timeline -->
+  <div class="tab-content" id="tab-memory">
+    <h2 class="section-heading">岁月时光</h2>
+    <p class="section-sub">爸爸走过的每一步，都是我们最珍贵的记忆</p>
+
+    <div class="memory-timeline">
+      <div class="memory-item">
+        <div class="memory-dot"></div>
+        <div class="memory-card">
+          <div class="memory-year">1977 年 · 出生</div>
+          <div class="memory-title">🐍 一声啼哭，降临人间</div>
+          <p class="memory-text">
+            那年农历属蛇，蛇年人心思缜密、智慧内敛。
+            卢瑞兴，这个名字从那一天起，开始书写属于他的传奇。
+          </p>
+        </div>
+      </div>
+
+      <div class="memory-item">
+        <div class="memory-dot"></div>
+        <div class="memory-card">
+          <div class="memory-year">成长岁月</div>
+          <div class="memory-title">📚 少年意气，风华正茂</div>
+          <p class="memory-text">
+            岁月打磨，让您从青涩少年成长为顶天立地的男子汉。
+            每一份努力，每一次拼搏，都化作了今日的从容。
+          </p>
+        </div>
+      </div>
+
+      <div class="memory-item">
+        <div class="memory-dot"></div>
+        <div class="memory-card">
+          <div class="memory-year">为人父母</div>
+          <div class="memory-title">👨‍👧 肩膀成了我的山</div>
+          <p class="memory-text">
+            有了孩子的那一天，您的肩膀不只是您的了。
+            风来了，您挡；雨来了，您遮。
+            我们仰望着您，才懂得了什么叫做"父爱如山"。
+          </p>
+        </div>
+      </div>
+
+      <div class="memory-item">
+        <div class="memory-dot"></div>
+        <div class="memory-card">
+          <div class="memory-year">中年 · 拼搏</div>
+          <div class="memory-title">💪 为家，砥砺前行</div>
+          <p class="memory-text">
+            那些早出晚归的日子，那些您以为我们不知道的疲惫，
+            我们都记得。谢谢您从未说过一声"累"。
+          </p>
+        </div>
+      </div>
+
+      <div class="memory-item">
+        <div class="memory-dot"></div>
+        <div class="memory-card">
+          <div class="memory-year">2026 年 · 今天</div>
+          <div class="memory-title">🌿 49 岁，最好的年纪</div>
+          <p class="memory-text">
+            经历过大风大浪，如今的您更加沉稳睿智。
+            49 岁的爸爸，依然是我们心中最高大的那座山。
+            <strong style="color: var(--green-mid)">父亲节快乐，我爱您！</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Wishes -->
+  <div class="tab-content" id="tab-wish">
+    <div class="wish-intro">
+      <span class="wish-big">🎊</span>
+      <h2 class="section-heading" style="text-align:center; padding-bottom: 0; margin-bottom: 8px;">六大心愿</h2>
+      <p style="font-size: clamp(13px, 3.2vw, 15px); color: var(--text-mid);">送给最爱的爸爸，愿您……</p>
+    </div>
+    <div class="wishes-list">
+      <div class="wish-item">
+        <div class="wish-number">一</div>
+        <div class="wish-text">
+          <strong>身体健康，百病不侵</strong>
+          愿您筋骨强健，精气神十足，每年体检报告都是一片绿色，
+          让我们始终放心。
+        </div>
+      </div>
+      <div class="wish-item">
+        <div class="wish-number">二</div>
+        <div class="wish-text">
+          <strong>心情愉悦，笑口常开</strong>
+          愿您每天都有好心情，遇事想得开，烦恼随风散，
+          笑容挂在脸上，温暖我们所有人。
+        </div>
+      </div>
+      <div class="wish-item">
+        <div class="wish-number">三</div>
+        <div class="wish-text">
+          <strong>饮食均衡，越活越年轻</strong>
+          您不爱垃圾食品是最明智的选择！愿您继续保持，
+          用健康的饮食换来充沛的精力，越活越精神。
+        </div>
+      </div>
+      <div class="wish-item">
+        <div class="wish-number">四</div>
+        <div class="wish-text">
+          <strong>家庭和睦，幸福满满</strong>
+          愿我们一家人永远相亲相爱，有说有笑，
+          每一个普通的日子都充满温暖与笑声。
+        </div>
+      </div>
+      <div class="wish-item">
+        <div class="wish-number">五</div>
+        <div class="wish-text">
+          <strong>睡眠安稳，无忧无虑</strong>
+          愿您夜夜好眠，梦里尽是美好的事，
+          醒来精神抖擞，拥抱每一个新的一天。
+        </div>
+      </div>
+      <div class="wish-item">
+        <div class="wish-number">六</div>
+        <div class="wish-text">
+          <strong>长命百岁，陪伴我们</strong>
+          愿您长命百岁，继续做我们的山、我们的港湾，
+          让我们还能依靠您很久很久。
+        </div>
+      </div>
+    </div>
+
+    <button class="confetti-btn" onclick="launchCelebration()">
+      🎊 点击送出祝福烟花！
+    </button>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div style="margin-bottom: 8px; font-size: clamp(18px, 4.5vw, 22px);">🌿</div>
+    卢瑞兴爸爸，父亲节快乐<br>
+    <span class="footer-heart">❤</span> 永远爱您 <span class="footer-heart">❤</span><br><br>
+    2026 · 父亲节专属网站
+  </footer>
+</div>
+
+<script>
+/* ===== State ===== */
+let envelopeOpened = false;
+let confettiActive = false;
+
+/* ===== Particle System (Floating Leaves) ===== */
+(function() {
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let W, H;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const leafColors = ['rgba(74,138,76,0.3)','rgba(122,184,124,0.25)','rgba(201,168,76,0.2)','rgba(45,90,47,0.35)'];
+
+  function createParticle() {
+    return {
+      x: Math.random() * W,
+      y: -20,
+      size: 4 + Math.random() * 10,
+      speedX: (Math.random() - 0.5) * 1.2,
+      speedY: 0.5 + Math.random() * 1.2,
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.05,
+      color: leafColors[Math.floor(Math.random() * leafColors.length)],
+      opacity: 0.4 + Math.random() * 0.5,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpeed: 0.02 + Math.random() * 0.02
+    };
+  }
+
+  for (let i = 0; i < 15; i++) {
+    const p = createParticle();
+    p.y = Math.random() * H;
+    particles.push(p);
+  }
+
+  function drawLeaf(ctx, x, y, size, rotation, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation);
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -size);
+    ctx.bezierCurveTo(size * 0.8, -size * 0.5, size * 0.8, size * 0.5, 0, size);
+    ctx.bezierCurveTo(-size * 0.8, size * 0.5, -size * 0.8, -size * 0.5, 0, -size);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach((p, i) => {
+      p.wobble += p.wobbleSpeed;
+      p.x += p.speedX + Math.sin(p.wobble) * 0.5;
+      p.y += p.speedY;
+      p.rotation += p.rotSpeed;
+
+      drawLeaf(ctx, p.x, p.y, p.size, p.rotation, p.color);
+
+      if (p.y > H + 30) {
+        particles[i] = createParticle();
+      }
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+/* ===== Envelope Open ===== */
+function openEnvelope() {
+  if (envelopeOpened) return;
+  envelopeOpened = true;
+
+  // Show surprise overlay first
+  const overlay = document.getElementById('surprise-overlay');
+  overlay.classList.add('show');
+  overlay.onclick = function() {
+    overlay.style.opacity = '0';
+    overlay.style.transition = 'opacity 0.5s ease';
+    setTimeout(() => {
+      overlay.style.display = 'none';
+      showMainScreen();
+    }, 500);
+  };
+}
+
+function showMainScreen() {
+  const envScreen = document.getElementById('screen-envelope');
+  const mainScreen = document.getElementById('screen-main');
+
+  envScreen.style.opacity = '0';
+  envScreen.style.transition = 'opacity 0.6s ease';
+  setTimeout(() => {
+    envScreen.style.display = 'none';
+    mainScreen.style.display = 'flex';
+    mainScreen.style.flexDirection = 'column';
+    mainScreen.style.opacity = '0';
+    requestAnimationFrame(() => {
+      mainScreen.style.transition = 'opacity 0.8s ease';
+      mainScreen.style.opacity = '1';
+    });
+  }, 600);
+}
+
+/* ===== Tab Switch ===== */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  // Scroll to top of content
+  document.getElementById('tab-' + name).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ===== Health Item Toggle ===== */
+function toggleHealth(item) {
+  const desc = item.querySelector('.health-desc');
+  desc.classList.toggle('open');
+}
+
+/* ===== Confetti ===== */
+function launchCelebration() {
+  if (confettiActive) return;
+  confettiActive = true;
+
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pieces = [];
+  const colors = ['#c9a84c', '#4a8a4c', '#e8c96e', '#2d5a2f', '#7ab87c', '#f5f0e8', '#1a3a1e'];
+  const shapes = ['circle', 'rect', 'leaf'];
+
+  for (let i = 0; i < 120; i++) {
+    pieces.push({
+      x: Math.random() * canvas.width,
+      y: -20 - Math.random() * 100,
+      size: 5 + Math.random() * 10,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      speedX: (Math.random() - 0.5) * 5,
+      speedY: 2 + Math.random() * 4,
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.2,
+      shape: shapes[Math.floor(Math.random() * shapes.length)],
+      alpha: 1
+    });
+  }
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    frame++;
+    let alive = false;
+
+    pieces.forEach(p => {
+      if (p.y > canvas.height + 30) return;
+      alive = true;
+
+      p.x += p.speedX + Math.sin(frame * 0.05 + p.x) * 0.5;
+      p.y += p.speedY;
+      p.rotation += p.rotSpeed;
+      if (p.y > canvas.height * 0.7) p.alpha = Math.max(0, 1 - (p.y - canvas.height * 0.7) / (canvas.height * 0.3));
+
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = p.color;
+
+      if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'rect') {
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size / 2);
+        ctx.bezierCurveTo(p.size / 2, -p.size / 4, p.size / 2, p.size / 4, 0, p.size / 2);
+        ctx.bezierCurveTo(-p.size / 2, p.size / 4, -p.size / 2, -p.size / 4, 0, -p.size / 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    });
+
+    if (alive) {
+      requestAnimationFrame(draw);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiActive = false;
+    }
+  }
+
+  draw();
+
+  // Show surprise overlay again with a message
+  const overlay = document.getElementById('surprise-overlay');
+  overlay.querySelector('.surprise-emoji').textContent = '🎉';
+  overlay.querySelector('.surprise-title').textContent = '祝福已送达！';
+  overlay.querySelector('.surprise-text').innerHTML = '爸爸，您是我们心中<br>永远的英雄！<br><strong style="color: var(--gold-light)">父亲节快乐！❤️</strong>';
+  overlay.style.opacity = '1';
+  overlay.style.transition = '';
+  overlay.style.display = 'flex';
+  overlay.classList.add('show');
+  overlay.onclick = function() {
+    overlay.style.opacity = '0';
+    overlay.style.transition = 'opacity 0.5s ease';
+    setTimeout(() => { overlay.style.display = 'none'; }, 500);
+  };
+}
+
+/* ===== Initial setup ===== */
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('screen-envelope').classList.add('active');
+});
+</script>
+</body>
+</html>
